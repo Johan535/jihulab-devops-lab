@@ -1,0 +1,58 @@
+# 单独导入此项目后使用。部署任务在临时目录演练，产物供复核。
+image: eclipse-temurin:21-jdk
+stages: [build, test, bundle, preview, release, restore]
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+compile:
+  stage: build
+  script: ["javac -encoding UTF-8 Gate.java GateTest.java"]
+  artifacts:
+    paths: ['*.class']
+unit:
+  stage: test
+  script:
+    - java GateTest
+    - java Gate jobs.csv b80fe24
+package:
+  stage: bundle
+  script:
+    - jar --create --file gate.jar --main-class Gate Gate*.class
+  artifacts:
+    paths: [gate.jar]
+preview:
+  stage: preview
+  script:
+    - java -jar gate.jar jobs.csv b80fe24
+  environment:
+    name: review/$CI_COMMIT_REF_SLUG
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+publish_demo:
+  stage: release
+  resource_group: demo
+  environment: demo/production
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: false
+  script:
+    - java -jar gate.jar jobs.csv b80fe24
+    - echo "$CI_COMMIT_SHA" > current.txt
+  artifacts:
+    paths: [current.txt]
+rollback_demo:
+  stage: restore
+  resource_group: demo
+  environment: demo/production
+  needs: [publish_demo]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: true
+  script:
+    - cat current.txt
+    - echo v1.3.0 > restored.txt
+  artifacts:
+    paths: [restored.txt]

@@ -1,0 +1,16 @@
+name: Verify gate
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: javac -encoding UTF-8 Gate.java GateTest.java && java GateTest
+      - run: jar --create --file gate.jar --main-class Gate Gate*.class && java -jar gate.jar jobs.csv b80fe24
+      - run: node test.cjs
