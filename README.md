@@ -1,6 +1,6 @@
 # 极狐 GitLab 发布演练
 
-[在线操作](https://johan535.github.io/portfolio/devops/) · [中文讲解](https://johan535.github.io/portfolio/#notes)
+[在线操作](https://johan535.github.io/jihulab-devops-lab/) · [中文讲解](https://johan535.github.io/portfolio/#notes)
 
 研发负责人提出一个问题。开发者的单测失败后，能否让变更停在合并请求里？本项目以发布门禁工具自身的一次修复为例，演示团队怎样从议题走到版本回退。个人模拟案例，使用 AI 辅助开发，无企业数据或平台账号依赖。
 
